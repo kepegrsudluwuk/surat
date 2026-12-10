@@ -117,12 +117,13 @@ Repo: <https://github.com/kepegrsudluwuk/surat> → situs:
 <https://kepegrsudluwuk.github.io/surat/>
 
 Workflow `.github/workflows/deploy-pages.yml` build dan deploy otomatis setiap
-push ke `main`. Yang perlu dilakukan sekali saja:
+push ke `main`. Yang perlu dilakukan **sekali saja**:
 
-1. **Settings → Pages → Source: GitHub Actions.** (Workflow juga mencoba
-   mengaktifkannya sendiri lewat `actions/configure-pages`.)
-2. **Settings → Actions → General → Workflow permissions**: izinkan *Read and
-   write permissions* bila deploy ditolak.
+1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+   Langkah ini tidak bisa diotomatiskan dari workflow: membuat situs Pages
+   butuh wewenang admin, sedangkan `GITHUB_TOKEN` tidak memilikinya.
+2. Setelah Pages aktif, jalankan ulang workflow: **Actions → Deploy ke GitHub
+   Pages → Re-run all jobs** (atau push commit baru).
 3. Supabase → **Authentication → URL Configuration**:
    - *Site URL*: `https://kepegrsudluwuk.github.io/surat/`
    - *Redirect URLs*: tambahkan

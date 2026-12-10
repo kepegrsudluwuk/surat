@@ -46,9 +46,11 @@ jobs:
       - name: Siapkan SPA fallback
         run: cp dist/index.html dist/404.html
 
+      # Pages harus diaktifkan sekali secara manual:
+      # Settings -> Pages -> Source: GitHub Actions.
+      # GITHUB_TOKEN tidak punya wewenang admin untuk membuat situs Pages,
+      # jadi opsi enablement tidak bisa dipakai di sini.
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
