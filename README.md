@@ -109,21 +109,49 @@ Buka <http://localhost:5173>. Alur uji coba:
 
 ---
 
-## 7. Deploy ke Netlify
+## 7. Deploy
 
-1. Push repo ke GitHub.
-2. Netlify → **Add new site → Import an existing project**.
-3. Build command `npm run build`, publish directory `dist` (sudah ada di `netlify.toml`).
-4. **Site configuration → Environment variables**, tambahkan:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-5. Di Supabase → **Authentication → URL Configuration**:
-   - *Site URL*: `https://<nama-site>.netlify.app`
-   - *Redirect URLs*: tambahkan `http://localhost:5173` dan
-     `https://deploy-preview-*--<nama-site>.netlify.app`
+### 7a. GitHub Pages (dipakai sekarang)
 
-`public/_redirects` dan `netlify.toml` sudah menangani SPA fallback, sehingga refresh di
-`/surat/<id>` tidak menghasilkan 404.
+Repo: <https://github.com/kepegrsudluwuk/surat> → situs:
+<https://kepegrsudluwuk.github.io/surat/>
+
+Workflow `.github/workflows/deploy-pages.yml` build dan deploy otomatis setiap
+push ke `main`. Yang perlu dilakukan sekali saja:
+
+1. **Settings → Pages → Source: GitHub Actions.** (Workflow juga mencoba
+   mengaktifkannya sendiri lewat `actions/configure-pages`.)
+2. **Settings → Actions → General → Workflow permissions**: izinkan *Read and
+   write permissions* bila deploy ditolak.
+3. Supabase → **Authentication → URL Configuration**:
+   - *Site URL*: `https://kepegrsudluwuk.github.io/surat/`
+   - *Redirect URLs*: tambahkan
+     `https://kepegrsudluwuk.github.io/surat/` dan `http://localhost:5173`
+
+Catatan teknis:
+
+- `VITE_BASE=/surat/` di-set oleh workflow (project page GitHub butuh awalan
+  nama repo). Tanpa itu, aset akan 404.
+- GitHub Pages tidak punya aturan rewrite, jadi workflow menyalin
+  `dist/index.html` menjadi `dist/404.html`. Itulah yang membuat tautan dalam
+  seperti `/surat/<id>` tetap terbuka saat di-refresh.
+- Kunci Supabase ditulis langsung di file workflow. Aman karena
+  anon/publishable key memang publik — nilainya pasti ikut ter-bundle ke
+  JavaScript. Kalau ingin dipindah, gunakan *Settings → Secrets and variables →
+  Actions → Variables* dan ganti dua baris `env` di workflow.
+
+### 7b. Netlify (alternatif, tetap didukung)
+
+1. Netlify → **Add new site → Import an existing project** → pilih repo ini.
+2. Build command `npm run build`, publish directory `dist` (sudah ada di
+   `netlify.toml`).
+3. **Site configuration → Environment variables**, tambahkan
+   `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
+4. Jangan set `VITE_BASE` — biarkan kosong supaya `base` menjadi `/`.
+5. Di Supabase → **Authentication → URL Configuration**, tambahkan domain
+   Netlify.
+
+`public/_redirects` dan `netlify.toml` sudah menangani SPA fallback.
 
 ---
 
